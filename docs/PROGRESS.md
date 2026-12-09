@@ -716,5 +716,44 @@ Generated 5 preview screenshots into `docs/screens/`:
 ### Known Bugs
 - None.
 
+---
 
+## Task PCH-105 Summary (Track A UI: Main Window Shell, Sidebar, Welcome View & Composer)
+
+### What Works & Is Done
+1. **PCH-103 Follow-Up Polish**:
+   - Made `QLabel` backgrounds transparent across theme QSS and component gallery.
+   - Updated `BrandOrb` with the 135° `accent -> accent_2` gradient, subtle border, and outer ambient glow.
+   - Updated `code_highlighter` and `test_pygments_syntax_highlighting` to pass explicit `ThemeTokens`.
+2. **Main Window Shell ([ui/main_window.py](file:///C:/Users/TANAY/Downloads/Peachy/ui/main_window.py))**:
+   - `QMainWindow` (min `760x520`, default `1100x720`) with geometry persistence (`main_window_geometry`) and `close_to_tray` support.
+   - `QStackedWidget` switching between `WelcomeView` and `ConversationView`.
+   - In-app shortcuts: `Ctrl+N`, `Ctrl+F`, `Ctrl+B`, `Esc`, `Ctrl+Up/Down`.
+3. **Collapsible Sidebar ([ui/sidebar.py](file:///C:/Users/TANAY/Downloads/Peachy/ui/sidebar.py))**:
+   - `BrandHeader`, `NewChatButton`, 150 ms debounced `SearchField`, and `ConversationList` (`QListView` + `ConversationDelegate`) grouped via `history.grouping.group_conversations`.
+   - Hover actions (Rename, Pin/Unpin, Export, Delete), 2 px active marker, animated collapse (`264 px <-> 64 px`), and profile/settings footer.
+4. **Welcome View ([ui/welcome_view.py](file:///C:/Users/TANAY/Downloads/Peachy/ui/welcome_view.py)) & Composer ([ui/composer.py](file:///C:/Users/TANAY/Downloads/Peachy/ui/composer.py))**:
+   - Time-of-day greeting, 2×2 suggestion cards, centered composer, and one-time `"Keep your chats?"` opt-in card.
+   - Auto-expanding input (`44 px` to `200 px`), Enter/Shift+Enter/Up-arrow edit, up to 4 image attachments (max 20 MB each), drag-and-drop/paste/snip hooks, Short/Detailed toggle chip, and Send/Stop button.
+   - Reference screenshots exported to `docs/screens/midnight/`.
+
+---
+
+## Post-Merge Verification on `main` (PR #3 & PR #4 Merged)
+
+### What Works & Is Done
+- Merged [PR #3](https://github.com/crys1ss/peachy/pull/3) (`agy/PCH-105-main-window`, commit `967d1c8`) and [PR #4](https://github.com/crys1ss/peachy/pull/4) (`agy/PCH-106-chat-session`, commit `5143aba`) cleanly into `main`.
+
+### Verified by Automated Tests (`264 passed in 13.86s`)
+- Ran `.venv\Scripts\python.exe -m pytest tests -q` on merged `main`: all 264 tests pass (including `tests/test_main_window.py`, `tests/test_chat_session.py`, `tests/test_chat_session_contract.py`, `tests/test_stream_provider.py`, `tests/test_win32_dwmapi.py`, and `tests/test_pch106_review_fixes.py`).
+
+### Needs Manual Check (Physical User Testing)
+- Launch `MainWindow` / component gallery (`python scripts/component_gallery.py`) and inspect `docs/screens/midnight/`.
+- Test `python app.py --fake-provider` startup.
+- Verify dark title bar and Mica backdrop on Windows 11 after PCH-107 wiring fixes below.
+
+### Known Bugs / Follow-ups for PCH-107
+- `ui/main_window.py:401` calls `win32.set_dark_title_bar(hwnd, is_dark=t.is_dark)` using keyword `is_dark`, whereas `core/win32.py:334` expects parameter `dark` (currently caught silently by the surrounding `try/except`).
+- `ui/main_window.py:521` checks `self.chat_session.is_streaming`, which exists on `FakeChatSession` but not yet on real `ChatSession` (uses `status == "busy"`).
+- Wire `MainWindow`, `ConversationView` streamed Markdown/message actions, and `"Open in Peachy"` flow in **PCH-107**.
 
